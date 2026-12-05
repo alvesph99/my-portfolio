@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Artwork from '../components/Artwork.astro';
+import { projects } from '../projects';
+---
+<Base title="Paulo Alves — Portfólio">
+  <main id="conteudo" class="wrap" tabindex="-1">
+    <section class="intro home-intro" aria-labelledby="titulo">
+      <h1 id="titulo" class="headline"><span>Projetos</span><span>selecionados.</span></h1>
+      <div class="intro-aside">
+        <p>Portfólio de design<br />e desenvolvimento.</p>
+        <a class="button" href="#projetos">Explorar projetos <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section id="projetos" aria-label="Galeria">
+      <div class="gallery-label"><span>Trabalhos em destaque</span><span>Projetos demonstrativos</span></div>
+      <div class="project-grid">
+      {projects.map((project, index) => (
+        <article data-reveal>
+          <a class="project-link" href={`/projetos/${project.slug}/`}>
+            <div class="media" transition:name={`cover-${project.slug}`}>
+              <Artwork theme={project.theme} priority={index === 0} decorative />
+              <span class="card-action" aria-hidden="true">Ver projeto</span>
+            </div>
+            <div class="project-caption">
+              <h2>{project.name}</h2><span>{project.category}</span>
+            </div>
+            <p>{project.summary}</p>
+          </a>
+        </article>
+      ))}
+      </div>
+    </section>
+    <section class="about" id="sobre" data-reveal>
+      <h2>Sobre</h2>
+      <p>Paulo Alves. Este portfólio reúne estudos de design e desenvolvimento, com espaço para explorar cada trabalho em detalhe.</p>
+    </section>
+  </main>
+</Base>

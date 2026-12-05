@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import mare from '../assets/mare.png';
+import intervalo from '../assets/intervalo.png';
+import mareDetail from '../assets/mare-detail.png';
+import intervaloDetail from '../assets/intervalo-detail.png';
+interface Props {
+  theme: string;
+  variant?: 'cover' | 'detail';
+  priority?: boolean;
+  decorative?: boolean;
+}
+const { theme, variant = 'cover', priority = false, decorative = false } = Astro.props;
+const isMare = theme === 'mare';
+const picture = variant === 'detail' ? (isMare ? mareDetail : intervaloDetail) : (isMare ? mare : intervalo);
+const alt = variant === 'detail'
+  ? (isMare ? 'Caderno de provas e cartões impressos da Maré' : 'Tela de pausa do Intervalo, com temporizador de cinco minutos')
+  : (isMare ? 'Embalagens de café Maré, em terracota e creme' : 'Telas de foco e pausa do aplicativo Intervalo');
+---
+<div class:list={['art', theme, variant]}>
+  <Image src={picture} alt={decorative ? '' : alt}
+    widths={[480, 768, 1120, 1536]} sizes={priority ? '100vw' : '(max-width: 700px) 100vw, 65vw'}
+    width={1536} height={1024} format="webp" loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'} />
+</div>

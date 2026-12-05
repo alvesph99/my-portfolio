@@ -1,0 +1,141 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles.css';
+const { title } = Astro.props;
+const navigation = [
+  { href: '/#projetos', label: 'Projetos', restoresGallery: true },
+  { href: '/#sobre', label: 'Sobre', restoresGallery: false },
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content="Protótipo de portfólio de design e desenvolvimento de Paulo Alves." />
+    <ClientRouter fallback="none" />
+  </head>
+  <body id="topo">
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <header class="site-header">
+      <a class="wordmark" href="/">Paulo Alves</a>
+      <nav class="desktop-nav" aria-label="Principal">
+        {navigation.map(({ href, label, restoresGallery }) => (
+          <a class="nav-link" href={href} data-gallery-return={restoresGallery ? '' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <button class="menu-button button" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu">Menu <span aria-hidden="true">+</span></button>
+    </header>
+    <dialog class="menu-panel" id="menu" aria-label="Menu principal">
+      <div class="menu-inner">
+        <form method="dialog"><button class="button" autofocus>Fechar <span aria-hidden="true">×</span></button></form>
+        <nav aria-label="Principal">
+          {navigation.map(({ href, label, restoresGallery }) => (
+            <a href={href} data-gallery-return={restoresGallery ? '' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </dialog>
+    <slot />
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-main">
+          <a class="wordmark footer-wordmark" href="/">Paulo Alves</a>
+          <a class="button footer-top" href="#topo">Voltar ao topo <span aria-hidden="true">↑</span></a>
+        </div>
+        <div class="footer-meta">
+          <nav aria-label="Rodapé">
+            {navigation.map(({ href, label, restoresGallery }) => (
+              <a class="nav-link" href={href} data-gallery-return={restoresGallery ? '' : undefined}>{label}</a>
+            ))}
+          </nav>
+          <span>Protótipo · projetos fictícios</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      let observer: IntersectionObserver | undefined;
+      let galleryPosition: number | undefined;
+      let returningToGallery = false;
+      let headerController: AbortController | undefined;
+
+      function setupHeaderScroll() {
+        headerController?.abort();
+        const header = document.querySelector<HTMLElement>('.site-header');
+        if (!header) return;
+        headerController = new AbortController();
+        header.classList.remove('is-hidden');
+        let previousY = Math.max(0, window.scrollY);
+        let travel = 0;
+        let direction = 0;
+
+        window.addEventListener('scroll', () => {
+          const currentY = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+          const delta = currentY - previousY;
+          previousY = currentY;
+          if (currentY <= header.offsetHeight || document.querySelector('#menu[open]')) {
+            header.classList.remove('is-hidden');
+            travel = 0;
+            direction = 0;
+            return;
+          }
+          if (delta === 0) return;
+          const nextDirection = Math.sign(delta);
+          travel = nextDirection === direction ? travel + Math.abs(delta) : Math.abs(delta);
+          direction = nextDirection;
+          if (travel >= 8) header.classList.toggle('is-hidden', direction > 0);
+        }, { passive: true, signal: headerController.signal });
+      }
+      matchMedia('(max-width: 640px)').addEventListener('change', (event) => {
+        if (event.matches) return;
+        const menu = document.querySelector<HTMLDialogElement>('#menu[open]');
+        if (!menu) return;
+        menu.close();
+        document.querySelector<HTMLAnchorElement>('.desktop-nav a')?.focus();
+      });
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const menu = document.querySelector<HTMLDialogElement>('#menu');
+        if (event.target.closest('[data-menu-open]')) {
+          menu?.showModal();
+          return;
+        }
+        if (event.target === menu) menu.close();
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[href]');
+        if (!link) return;
+        if (document.querySelector('#projetos') && link.pathname.startsWith('/projetos/')) {
+          galleryPosition = window.scrollY;
+        }
+        returningToGallery = link.hasAttribute('data-gallery-return') && location.pathname !== '/';
+        if (menu?.open) menu.close();
+      });
+
+      function observeSections() {
+        observer?.disconnect();
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('revealed');
+            observer?.unobserve(entry.target);
+          }
+        }, { threshold: 0.12 });
+        document.querySelectorAll('[data-reveal]').forEach((item) => observer?.observe(item));
+      }
+      document.addEventListener('astro:page-load', () => {
+        if (returningToGallery && galleryPosition !== undefined && document.querySelector('#projetos')) {
+          window.scrollTo({ top: galleryPosition, behavior: 'instant' });
+        }
+        returningToGallery = false;
+        observeSections();
+        setupHeaderScroll();
+      });
+      document.addEventListener('astro:before-swap', () => {
+        observer?.disconnect();
+        headerController?.abort();
+      });
+    </script>
+  </body>
+</html>

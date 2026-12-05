@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Artwork from '../../components/Artwork.astro';
+import { projects } from '../../projects';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+const { project, next } = Astro.props;
+---
+<Base title={`${project.name} — Paulo Alves`}>
+  <main id="conteudo" class:list={['case', project.theme]} tabindex="-1">
+    <section class="case-intro wrap" aria-labelledby="titulo">
+      <div class="case-meta"><p class="project-type">{project.category} · Projeto fictício</p><a class="nav-link" href="/#projetos" data-gallery-return>Todos os projetos</a></div>
+      <h1 id="titulo" class="headline"><span>{project.name}</span></h1>
+      <p class="case-summary">{project.summary}</p>
+    </section>
+    <div class="media case-cover" transition:name={`cover-${project.slug}`}><Artwork theme={project.theme} priority /></div>
+    <section class="chapter lead wrap" data-reveal aria-labelledby="contexto">
+      <div><h2 id="contexto">O desafio</h2><p class="scope">{project.scope}</p></div>
+      <p>{project.intro}</p>
+    </section>
+    {project.chapters.map((chapter, index) => (
+      <section class="chapter-block wrap">
+        <div class="chapter" data-reveal>
+          <h2>{chapter.title}</h2>
+          <p>{chapter.body}</p>
+        </div>
+        {index === 0 && <figure class="case-figure" data-reveal>
+          <div class="media detail-media"><Artwork theme={project.theme} variant="detail" /></div>
+          <figcaption>{project.caption}</figcaption>
+        </figure>}
+      </section>
+    ))}
+    <section class="case-statement"><p class="wrap" data-reveal>{project.statement}</p></section>
+    <section class="next">
+      <div class="next-heading wrap"><h2>Próximo projeto</h2><a class="nav-link" href="/#projetos" data-gallery-return>Voltar à galeria</a></div>
+      <a class="project-link" href={`/projetos/${next.slug}/`}>
+        <div class="media next-media" transition:name={`cover-${next.slug}`}><Artwork theme={next.theme} decorative /></div>
+        <div class="next-title wrap"><h3>{next.name}</h3><span class="button" aria-hidden="true">Ver projeto <span>↗</span></span></div>
+      </a>
+    </section>
+  </main>
+</Base>
