@@ -39,18 +39,17 @@ const navigation = [
     </dialog>
     <slot />
     <footer class="site-footer">
-      <div class="wrap">
-        <div class="footer-main">
-          <a class="wordmark footer-wordmark" href="/">Paulo Alves</a>
-          <a class="button footer-top" href="#topo">Voltar ao topo <span aria-hidden="true">↑</span></a>
-        </div>
+      <div class="footer-inner">
+        <a class="wordmark footer-wordmark" href="/">Paulo Alves</a>
         <div class="footer-meta">
+          <p class="footer-description">Design e desenvolvimento.<br />Protótipo · projetos fictícios.</p>
           <nav aria-label="Rodapé">
             {navigation.map(({ href, label, restoresGallery }) => (
               <a class="nav-link" href={href} data-gallery-return={restoresGallery ? '' : undefined}>{label}</a>
             ))}
+            <a class="nav-link" href="#topo">Voltar ao topo</a>
           </nav>
-          <span>Protótipo · projetos fictícios</span>
+          <span class="footer-credit">{new Date().getFullYear()} Paulo Alves</span>
         </div>
       </div>
     </footer>
